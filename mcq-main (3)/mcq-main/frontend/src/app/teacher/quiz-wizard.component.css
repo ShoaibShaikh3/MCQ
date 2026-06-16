@@ -1,0 +1,94 @@
+.wizard-content {
+  width: min(980px, 92vw);
+  max-height: 78vh;
+  overflow: auto;
+  padding-top: 4px;
+}
+
+.step-form {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.questions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.question-card {
+  padding: 12px;
+}
+
+.question-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.question-header h3 {
+  margin: 0;
+}
+
+.options-grid,
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.questions-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 4px;
+}
+
+.confirm-wrap {
+  margin-top: 8px;
+}
+
+.confirm-wrap h3 {
+  margin: 0 0 6px;
+}
+
+.summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.summary-card {
+  padding: 10px 12px;
+}
+
+.summary-card p {
+  margin: 0 0 6px;
+}
+
+.total-marks {
+  margin: 12px 0 4px;
+}
+
+.error {
+  margin: 0;
+  color: #ff9db0;
+}
+
+@media (max-width: 720px) {
+  .options-grid,
+  .meta-grid {
+    grid-template-columns: 1fr;
+  }
+}

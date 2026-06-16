@@ -1,0 +1,168 @@
+<h2 mat-dialog-title>{{ isEditMode ? 'Quiz Update Wizard' : 'Quiz Creation Wizard' }}</h2>
+
+<mat-dialog-content class="wizard-content">
+  @if (isLoadingQuiz) {
+    <p>Loading quiz details...</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
+
+  <mat-stepper [linear]="true" orientation="horizontal">
+    <mat-step [stepControl]="detailsForm" label="Quiz Details">
+      <form [formGroup]="detailsForm" class="step-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Title</mat-label>
+          <input matInput formControlName="title" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Description</mat-label>
+          <textarea matInput rows="3" formControlName="description"></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Duration (minutes)</mat-label>
+          <input matInput type="number" min="1" formControlName="durationMinutes" />
+        </mat-form-field>
+
+        <div class="step-actions">
+          <button mat-raised-button color="primary" type="button" matStepperNext [disabled]="detailsForm.invalid">
+            Next
+          </button>
+        </div>
+      </form>
+    </mat-step>
+
+    <mat-step [stepControl]="questionsForm" label="Questions">
+      <form [formGroup]="questionsForm" class="step-form">
+        <div formArrayName="questions" class="questions-list">
+          @for (questionGroup of questions.controls; track $index) {
+            <mat-card class="question-card" [formGroupName]="$index">
+              <div class="question-header">
+                <h3>Question {{ $index + 1 }}</h3>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  color="warn"
+                  (click)="removeQuestion($index)"
+                  [disabled]="isEditMode || questions.length <= 1"
+                >
+                  Remove
+                </button>
+              </div>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Question Text</mat-label>
+                <textarea matInput rows="2" formControlName="questionText"></textarea>
+              </mat-form-field>
+
+              <div class="options-grid">
+                <mat-form-field appearance="outline">
+                  <mat-label>Option A</mat-label>
+                  <input matInput formControlName="optionA" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Option B</mat-label>
+                  <input matInput formControlName="optionB" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Option C</mat-label>
+                  <input matInput formControlName="optionC" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Option D</mat-label>
+                  <input matInput formControlName="optionD" />
+                </mat-form-field>
+              </div>
+
+              <div class="meta-grid">
+                <mat-form-field appearance="outline">
+                  <mat-label>Correct Answer (A/B/C/D)</mat-label>
+                  <input matInput formControlName="correctAnswer" maxlength="1" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Marks</mat-label>
+                  <input matInput type="number" min="1" formControlName="marks" />
+                </mat-form-field>
+              </div>
+            </mat-card>
+          }
+        </div>
+
+        @if (isEditMode) {
+          <p>Question count changes are disabled in edit mode. You can update existing fields.</p>
+        } @else {
+          <div class="questions-actions">
+            <button mat-stroked-button type="button" (click)="addQuestion()">Add Question</button>
+          </div>
+        }
+
+        <div class="step-actions">
+          <button mat-button type="button" matStepperPrevious>Back</button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            matStepperNext
+            [disabled]="questionsForm.invalid || questions.length < 1"
+          >
+            Next
+          </button>
+        </div>
+      </form>
+    </mat-step>
+
+    <mat-step label="Confirm">
+      <div class="confirm-wrap">
+        <h3>{{ detailsForm.value.title || '-' }}</h3>
+        <p>{{ detailsForm.value.description || 'No description provided.' }}</p>
+        <p><strong>Duration:</strong> {{ detailsForm.value.durationMinutes }} minutes</p>
+
+        <div class="summary-list">
+          @for (questionGroup of questions.controls; track $index) {
+            <mat-card class="summary-card">
+              <p><strong>Q{{ $index + 1 }}:</strong> {{ questionGroup.get('questionText')?.value }}</p>
+              <p>A. {{ questionGroup.get('optionA')?.value }}</p>
+              <p>B. {{ questionGroup.get('optionB')?.value }}</p>
+              <p>C. {{ questionGroup.get('optionC')?.value }}</p>
+              <p>D. {{ questionGroup.get('optionD')?.value }}</p>
+              <p>
+                Correct: {{ questionGroup.get('correctAnswer')?.value }}
+                | Marks: {{ questionGroup.get('marks')?.value }}
+              </p>
+            </mat-card>
+          }
+        </div>
+
+        <p class="total-marks"><strong>Total Marks:</strong> {{ totalMarks }}</p>
+
+        @if (errorMessage) {
+          <p class="error">{{ errorMessage }}</p>
+        }
+
+        <div class="step-actions">
+          <button mat-button type="button" matStepperPrevious [disabled]="isSubmitting">Back</button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            (click)="createQuiz()"
+            [disabled]="isSubmitting || isLoadingQuiz"
+          >
+            {{ isEditMode ? 'Update Quiz' : 'Create Quiz' }}
+          </button>
+        </div>
+      </div>
+    </mat-step>
+  </mat-stepper>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [disabled]="isSubmitting" (click)="dialogRef.close(false)">Cancel</button>
+</mat-dialog-actions>
